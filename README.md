@@ -6,9 +6,18 @@
 
 A parametric, 3D-printable case that slips over the assembled M-VAVE FM-1 from above. Its one-piece shell covers the front panel and sides, with cutouts for the display, keyboard, buttons, knobs, and rear connectors. The underside stays open.
 
-[Quick start](#quick-start) · [Configure and export](#configure-and-export) · [Check the fit](#check-the-fit) · [License](LICENSE)
+[Downloads](#downloads) · [Quick start](#quick-start) · [Configure and export](#configure-and-export) · [Check the fit](#check-the-fit) · [License](LICENSE)
 
 ![Exploded view of the FM-1 Case 180 slip-on shell above the assembled FM-1](branding/fm1-case180-poster.png)
+
+## Downloads
+
+The default print files are available in [FM-1 Case 180 v0.1.0](https://github.com/ekim-pl/fm1-case180/releases/tag/v0.1.0). Start with the [fit sample](#check-the-fit) before printing the full case.
+
+| Model | STL | 3MF |
+| --- | --- | --- |
+| Full case | [Download STL](https://github.com/ekim-pl/fm1-case180/releases/download/v0.1.0/fm1-case180.stl) | [Download 3MF](https://github.com/ekim-pl/fm1-case180/releases/download/v0.1.0/fm1-case180.3mf) |
+| Fit sample | [Download STL](https://github.com/ekim-pl/fm1-case180/releases/download/v0.1.0/fm1-case180-fit-sample.stl) | [Download 3MF](https://github.com/ekim-pl/fm1-case180/releases/download/v0.1.0/fm1-case180-fit-sample.3mf) |
 
 ## Quick start
 
