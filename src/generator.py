@@ -19,9 +19,9 @@ ROOT = Path(__file__).resolve().parents[1]
 DESIGN = ROOT / 'designs/case.scad'
 PROFILE = json.loads((ROOT / 'profile.json').read_text())
 LABELS = {
-    'wall': 'Grubość ścian', 'rim_h': 'Grubość osłony panelu',
-    'control_clearance': 'Luz wokół elementów panelu',
-    'clearance': 'Luz na stronę', 'grip_inset': 'Wysunięcie żeber wciskowych',
+    'wall': 'Wall thickness', 'rim_h': 'Faceplate thickness',
+    'control_clearance': 'Clearance around controls',
+    'clearance': 'Clearance per side', 'grip_inset': 'Grip rib projection',
 }
 LIMITS = {
     'wall': (1.6, 4, 2.4), 'rim_h': (1.2, 4, 1.2), 'control_clearance': (0.2, 0.7, 0.45),
@@ -48,31 +48,31 @@ def validate_rows(rows, length, name):
             for value in row
         ) for row in rows
     ):
-        raise ValueError(f'Nieprawidłowy format pola profilu {name}.')
+        raise ValueError(f'Invalid format for profile field {name}.')
 
 
 def configuration(data):
     sections = {'options': DEFAULTS, 'colors': COLORS, 'profile': PROFILE}
     if not isinstance(data, dict) or set(data) - sections.keys():
-        raise ValueError('Nieprawidłowy format wariantu.')
+        raise ValueError('Invalid variant format.')
     config = {}
     for key, defaults in sections.items():
         overrides = data.get(key, {})
         legacy = LEGACY_OPTIONS if key == 'options' else set()
         if not isinstance(overrides, dict) or set(overrides) - defaults.keys() - legacy:
-            raise ValueError(f'Nieprawidłowe pola w {key}.')
+            raise ValueError(f'Invalid fields in {key}.')
         config[key] = defaults | {name: value for name, value in overrides.items()
                                   if name not in legacy}
 
-    for key, values, limits in [('opcji', config['options'], LIMITS),
-                                ('profilu', config['profile'], PROFILE_LIMITS)]:
+    for key, values, limits in [('option', config['options'], LIMITS),
+                                ('profile', config['profile'], PROFILE_LIMITS)]:
         for name, (low, high, *_) in limits.items():
             value = values[name]
             if type(value) not in (int, float) or not low <= value <= high:
-                raise ValueError(f'Parametr {key} {name} musi mieć wartość {low}–{high} mm.')
+                raise ValueError(f'The {key} parameter {name} must be between {low} and {high} mm.')
     color = config['colors']['cover']
     if not isinstance(color, str) or not re.fullmatch(r'#[0-9a-fA-F]{6}', color):
-        raise ValueError('Nieprawidłowy kolor nakładki.')
+        raise ValueError('Invalid case color.')
     profile = config['profile']
     for name, length in PROFILE_ARRAYS.items():
         value = profile[name]
@@ -80,7 +80,7 @@ def configuration(data):
     if (any(width <= 0 or height <= 0 for _, _, width, height in profile['port_plugs'])
             or min(*profile['glass'], *profile['display'], *profile['keyboard'][2:]) <= 0
             or any(w <= 0 or d <= 0 or r < 0 for _, _, w, d, r in profile['buttons'])):
-        raise ValueError('Nieprawidłowe wymiary wycięć profilu.')
+        raise ValueError('Invalid cutout dimensions in the profile.')
     return config
 
 
@@ -93,7 +93,7 @@ def case_source(config):
         source, count = re.subn(rf'^{name} = [^;]+;', f'{name} = {json.dumps(value)};', source,
                                count=1, flags=re.MULTILINE)
         if count != 1:
-            raise RuntimeError(f'Brak parametru OpenSCAD: {name}')
+            raise RuntimeError(f'Missing OpenSCAD parameter {name}.')
     return source
 
 
@@ -110,7 +110,7 @@ def mesh(source, part):
         raise ValueError(f'OpenSCAD ({part}): {stderr.strip()[-900:]}')
     model = trimesh.load_mesh(BytesIO(result.stdout), file_type='stl')
     if not model.is_volume or model.body_count != 1:
-        raise ValueError(f'{part}: siatka nie tworzy jednej zamkniętej bryły.')
+        raise ValueError(f'{part}: the mesh does not form a single watertight solid.')
     return model
 
 
@@ -178,11 +178,11 @@ def package(config, part):
     with ZipFile(output, 'w', ZIP_DEFLATED) as archive:
         archive.writestr(f'STL/{name}.stl', model.export(file_type='stl'))
         archive.writestr(f'3MF/{name}.3mf', three_mf(name, model, color))
-        archive.writestr('kolory.csv', f'part,quantity,color,plate\n{name},1,{color},1\n')
-        archive.writestr('wariant.json', json.dumps(config, indent=2))
+        archive.writestr('colors.csv', f'part,quantity,color,plate\n{name},1,{color},1\n')
+        archive.writestr('variant.json', json.dumps(config, indent=2))
         archive.writestr('profile.json', json.dumps(config['profile'], indent=2))
         archive.writestr('case.scad', source.replace('part = "cover";', f'part = "{part}";', 1))
-        for filename in ('README.md', 'LICENSE'):
+        for filename in ('README.md', 'LICENSE', 'branding/fm1-case180-poster.png'):
             archive.write(ROOT / filename, filename)
     return output.getvalue()
 
@@ -219,7 +219,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             size = int(self.headers.get('Content-Length', '0'))
             if not 0 < size <= 8192 or self.headers.get_content_type() != 'application/json':
-                raise ValueError('Wymagany wariant JSON o rozmiarze do 8 KiB.')
+                raise ValueError('A JSON variant no larger than 8 KiB is required.')
             config = configuration(json.loads(self.rfile.read(size)))
             sample = path in ('/samples', '/sample-scene')
             part = 'fit_sample' if sample else 'cover'

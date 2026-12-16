@@ -1,0 +1,12 @@
+services:
+  case180:
+    build: .
+    init: true
+    ports:
+      - "127.0.0.1:${FM1_PORT:-18767}:18767"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:18767/defaults', timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s

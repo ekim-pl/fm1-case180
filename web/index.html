@@ -1,39 +1,39 @@
 <!doctype html>
-<html lang="pl">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FM-1 Case 180</title>
 <link rel="stylesheet" href="/style.css">
 <main>
-<header><h1>FM-1 Case 180</h1><p>Jednoczęściowa nakładka nasuwana od góry, z wycięciami na elementy panelu</p></header>
+<header><h1>FM-1 Case 180</h1><p>One-piece slip-on case with cutouts for the front panel controls</p></header>
 <div class="layout">
-  <section class="preview" aria-label="Podgląd 3D">
-    <canvas id="view" tabindex="0" aria-label="Obracaj model myszą lub klawiszami strzałek"></canvas>
+  <section class="preview" aria-label="3D preview">
+    <canvas id="view" tabindex="0" aria-label="Rotate the model with the mouse or arrow keys"></canvas>
     <div class="bar">
-      <button id="top">Od góry</button><button id="bottom">Od spodu</button>
-      <label class="device-toggle"><input id="show-device" type="checkbox" checked> Pokaż FM-1</label>
+      <button id="top">Top view</button><button id="bottom">Bottom view</button>
+      <label class="device-toggle"><input id="show-device" type="checkbox" checked> Show FM-1</label>
       <output id="dimensions"></output>
     </div>
     <p id="status" role="status"></p>
   </section>
   <form id="config">
-    <h2>Dopasowanie</h2>
+    <h2>Fit</h2>
     <div id="options"></div>
-    <label>Kolor nakładki<input id="color" type="color"></label>
+    <label>Case color<input id="color" type="color"></label>
     <details>
-      <summary>Profil pomiarowy FM-1</summary>
-      <label class="stack">Wymiary urządzenia w mm<textarea id="profile" rows="9" spellcheck="false"></textarea></label>
+      <summary>FM-1 measurement profile</summary>
+      <label class="stack">Device dimensions in mm<textarea id="profile" rows="9" spellcheck="false"></textarea></label>
     </details>
-    <h2>Eksport</h2>
-    <label>Model <select id="part"><option value="cover">Pełna nakładka</option><option value="sample">Próbka dopasowania</option></select></label>
-    <button id="download" type="button" class="primary">Pobierz ZIP · STL i 3MF</button>
+    <h2>Export</h2>
+    <label>Model <select id="part"><option value="cover">Full case</option><option value="sample">Fit sample</option></select></label>
+    <button id="download" type="button" class="primary">Download ZIP · STL and 3MF</button>
     <div class="variants">
-      <button id="save" type="button">Zapisz wariant JSON</button>
-      <label class="stack">Wczytaj wariant<input id="load" type="file" accept=".json,application/json"></label>
+      <button id="save" type="button">Save JSON variant</button>
+      <label class="stack">Load variant<input id="load" type="file" accept=".json,application/json"></label>
     </div>
   </form>
 </div>
-<footer>Na podstawie FM-1 Case 360 — ekiM · <a href="/LICENSE">Licencja</a></footer>
+<footer>FM-1 Case 180 by ekiM, based on FM-1 Case 360 · <a href="/LICENSE">License</a> · No sales of files or prints</footer>
 </main>
 <script type="module" src="/app.js"></script>
 </html>

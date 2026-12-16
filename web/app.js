@@ -92,7 +92,7 @@ function draw() {
 }
 
 function config() {
-  if (!$('config').reportValidity()) throw Error('Sprawdź zakres wymiarów.');
+  if (!$('config').reportValidity()) throw Error('Check that the dimensions are within their allowed ranges.');
   return {
     options: Object.fromEntries(Object.entries(inputs).map(([key, input]) => [key, input.valueAsNumber])),
     colors: {cover: $('color').value},
@@ -114,7 +114,7 @@ function refresh() {
   const ticket = ++version;
   clearTimeout(timer);
   timer = setTimeout(async () => {
-    $('status').textContent = 'Generowanie modelu…';
+    $('status').textContent = 'Generating model…';
     try {
       const sample = $('part').value === 'sample';
       const next = await (await request(sample ? '/sample-scene' : '/scene')).json();
@@ -122,10 +122,10 @@ function refresh() {
       upload(next, 'cover', next.size[2]/2);
       model = next;
       draw();
-      $('dimensions').textContent = next.size.map(n => n.toLocaleString('pl', {maximumFractionDigits: 2})).join(' × ') + ' mm';
-      $('status').textContent = gl ? '' : 'Podgląd 3D wymaga WebGL. Eksport jest dostępny.';
+      $('dimensions').textContent = next.size.map(n => n.toLocaleString('en', {maximumFractionDigits: 2})).join(' × ') + ' mm';
+      $('status').textContent = gl ? '' : 'The 3D preview requires WebGL. You can still export the model.';
       if (gl && $('show-device').checked) {
-        $('status').textContent = 'Wczytywanie modelu FM-1…';
+        $('status').textContent = 'Loading the FM-1 model…';
         const device = await (await request('/device-scene')).json();
         if (ticket !== version) return;
         upload(device, 'device', next.size[2]/2);
@@ -179,7 +179,7 @@ new ResizeObserver(draw).observe(canvas);
 
 try {
   const response = await fetch('/defaults');
-  if (!response.ok) throw Error('Brak konfiguracji domyślnej.');
+  if (!response.ok) throw Error('Could not load the default configuration.');
   const defaults = await response.json();
   for (const [key, [min, max, value]] of Object.entries(defaults.limits)) {
     const input = Object.assign(document.createElement('input'), {
@@ -195,7 +195,7 @@ try {
   $('color').value = defaults.colors.cover;
   $('save').onclick = () => {
     try {
-      save(new Blob([JSON.stringify(config(), null, 2)], {type: 'application/json'}), 'wariant.json');
+      save(new Blob([JSON.stringify(config(), null, 2)], {type: 'application/json'}), 'variant.json');
     } catch (error) { $('status').textContent = error.message; }
   };
   $('load').onchange = async () => {
@@ -203,7 +203,7 @@ try {
     if (!file) return;
     try {
       const data = JSON.parse(await file.text());
-      if (!data || typeof data !== 'object' || Array.isArray(data)) throw Error('Nieprawidłowy wariant.');
+      if (!data || typeof data !== 'object' || Array.isArray(data)) throw Error('Invalid variant.');
       for (const [key, input] of Object.entries(inputs)) input.value = data.options?.[key] ?? defaults.options[key];
       $('color').value = data.colors?.cover ?? defaults.colors.cover;
       $('profile').value = JSON.stringify({...defaults.profile, ...data.profile}, null, 2);
@@ -214,11 +214,11 @@ try {
   $('download').onclick = async () => {
     $('download').disabled = true;
     const sample = $('part').value === 'sample';
-    $('status').textContent = 'Przygotowywanie ZIP…';
+    $('status').textContent = 'Preparing ZIP…';
     try {
       const response = await request(sample ? '/samples' : '/export');
       save(await response.blob(), sample ? 'fm1-case180-fit-sample.zip' : 'fm1-case180.zip');
-      $('status').textContent = 'Pobrano paczkę ZIP.';
+      $('status').textContent = 'ZIP download started.';
     } catch (error) { $('status').textContent = error.message; }
     finally { $('download').disabled = false; }
   };

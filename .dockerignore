@@ -1,0 +1,17 @@
+**
+!Dockerfile
+!requirements.txt
+!LICENSE
+!README.md
+!profile.json
+!start
+!branding/
+!branding/fm1-case180-poster.png
+!designs/
+!designs/case.scad
+!src/
+!src/generator.py
+!web/
+!web/index.html
+!web/app.js
+!web/style.css
