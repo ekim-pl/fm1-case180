@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+project_dir=$(CDPATH="" cd -- "$(dirname -- "$0")" && pwd)
+if [ -n "${FM1_PYTHON:-}" ]; then
+    exec "$FM1_PYTHON" "$project_dir/src/generator.py" "$@"
+fi
+if [ -x "$project_dir/.venv/bin/python" ]; then
+    exec "$project_dir/.venv/bin/python" "$project_dir/src/generator.py" "$@"
+fi
+exec python3 "$project_dir/src/generator.py" "$@"
